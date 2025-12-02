@@ -1,0 +1,294 @@
+Quiero que construyas una web app full-stack llamada “La Chusma”, para compartir y leer chismes de barrio de forma 100 % anónima.
+
+Objetivo general
+
+Una página tipo feed donde los usuarios puedan:
+
+Buscar chismes por ubicación (provincia, ciudad, calle y rango de numeración).
+
+Ver una lista de chismes en tarjetas, tipo muro/foro.
+
+Publicar nuevos chismes de forma anónima.
+
+Responder a chismes de forma anónima y moderada.
+
+
+No quiero sistema de login ni registro: todo es anónimo.
+
+
+---
+
+Tecnologías sugeridas
+
+Frontend: React + TypeScript + Vite + TailwindCSS.
+
+Backend: Node + Express o equivalente, con API REST o tRPC.
+
+Base de datos: SQLite o PostgreSQL (la que sea más sencilla de usar en Replit), usando un ORM como Drizzle o Prisma.
+
+
+Si ya tenés un stack por defecto para “web app con backend + frontend”, podés usarlo, pero mantené React + TypeScript en el cliente.
+
+
+---
+
+Modelo de datos principal: Chisme
+
+Cada chisme debe guardar al menos:
+
+id
+
+titulo (string, requerido, máx. 60 caracteres)
+
+contenido (string, requerido, máx. 500 caracteres)
+
+provincia (string, requerido)
+
+ciudad (string, requerido)
+
+calle (string, opcional)
+
+numeroDesde (number, opcional, múltiplo de 100)
+
+numeroHasta (number, opcional, múltiplo de 100, mayor que numeroDesde)
+
+categoria (string, opcional, por ejemplo: “vecinos”, “comercios”, “mascotas”, etc.)
+
+score (number, para votos positivos/negativos)
+
+createdAt (fecha de creación)
+
+
+También necesito un modelo Respuesta asociado a un chismeId, con:
+
+id
+
+chismeId
+
+texto (máx. 200 caracteres)
+
+aliasAnonimo (string generado automáticamente, tipo “Vecino #123” o nombres aleatorios como “Gato Amarillo”).
+
+createdAt
+
+
+
+---
+
+Reglas de anonimato y moderación
+
+No debe haber usuarios registrados ni nombres reales visibles.
+
+Generar alias anónimos automáticamente para las respuestas (por ejemplo “Vecino #123”, “Anonimo 45” o combinaciones aleatorias de color + animal).
+
+Implementar una validación básica que bloquee chismes y respuestas que contengan:
+
+nombres y apellidos explícitos tipo “Nombre Apellido” (podés aproximarlo con una regex que detecte dos palabras con mayúscula inicial).
+
+insultos fuertes, amenazas directas y datos personales evidentes (podés usar una lista simple de palabras prohibidas).
+
+
+Si el contenido no pasa la validación, mostrar un mensaje de error amigable al usuario.
+
+
+
+---
+
+Búsqueda y filtros (parte más importante)
+
+En la parte superior de la página principal quiero un buscador con estos campos:
+
+1. Provincia (obligatorio)
+
+Lista desplegable (select).
+
+Podés usar una lista fija de provincias argentinas como ejemplo (Buenos Aires, Córdoba, Santa Fe, etc.).
+
+
+
+2. Ciudad / Localidad (obligatorio)
+
+Lista desplegable dependiente de la provincia seleccionada.
+
+Podés tener un mapa simple de provincia → ciudades de ejemplo.
+
+
+
+3. Calle (opcional)
+
+Campo de texto libre.
+
+
+
+4. Numeración desde (opcional)
+
+Input numérico.
+
+Solo debe aceptar valores múltiplos de 100: 0, 100, 200, 300, etc.
+
+
+
+5. Numeración hasta (opcional)
+
+Input numérico.
+
+Mismas reglas de múltiplos de 100.
+
+Debe ser mayor que “desde”.
+
+
+
+6. Botón de Buscar
+
+Cuando el usuario hace clic, se hace una petición al backend para obtener los chismes filtrados.
+
+
+
+
+Reglas de filtrado:
+
+Provincia + Ciudad (sin calle ni numeración)
+→ mostrar todos los chismes de esa ciudad.
+
+Provincia + Ciudad + Calle (sin numeración)
+→ mostrar todos los chismes de esa calle en esa ciudad.
+
+Provincia + Ciudad + Calle + Numeración desde/hasta
+→ mostrar solo los chismes correspondientes a esa cuadra, por ejemplo 800–900.
+
+
+Los filtros deben enviarse al backend y la consulta debe filtrar en la base de datos, no solo en el frontend.
+
+
+---
+
+Formulario para publicar un nuevo chisme
+
+Necesito un botón grande visible, por ejemplo “Compartir un Chisme”, que abra un diálogo/modal o una página secundaria con un formulario con estos campos:
+
+Título (obligatorio, máx. 60 caracteres)
+
+Descripción / contenido (obligatorio, máx. 500 caracteres, textarea)
+
+Provincia (obligatorio, mismo selector que en la búsqueda)
+
+Ciudad (obligatorio, dependiente de provincia)
+
+Calle (opcional)
+
+Numeración desde (opcional, múltiplos de 100)
+
+Numeración hasta (opcional, múltiplos de 100)
+
+Categoría (opcional, select con algunos valores por defecto)
+
+
+Validaciones:
+
+Mostrar mensajes de error claros si falta un campo obligatorio o si la numeración no cumple las reglas de múltiplos de 100.
+
+Pasar por la misma validación de moderación de contenido (sin nombres y apellidos, sin insultos fuertes, etc.).
+
+
+Al enviar, el backend debe guardar el chisme en la base de datos y actualizar el feed sin recargar toda la página.
+
+
+---
+
+Vista de resultados / feed de chismes
+
+Debajo del buscador, mostrar un feed tipo tarjetas. Cada tarjeta de chisme debe tener:
+
+Título del chisme
+
+Ubicación mostrada en forma general, por ejemplo:
+
+Provincia > Ciudad > Calle 800–900
+
+Si no hay calle o numeración, mostrar solo lo que haya (ej: “Buenos Aires > Ramos Mejía”).
+
+
+Fecha (formato legible, ej: “hace 2 horas”, “12/02/2025”)
+
+Categoría (si existe), como un badge/chip.
+
+Texto del chisme (si es muy largo, mostrar las primeras líneas y un enlace “Ver más” o “Leer completo”).
+
+Acciones:
+
+Botón para votar positivo
+
+Botón para votar negativo
+
+Botón para reportar (por ahora puede ser solo un contador o marcarlo como “reportado”)
+
+Botón o enlace para ver/responder que abra el detalle del chisme con sus respuestas.
+
+
+
+
+---
+
+Orden de los chismes
+
+Quiero una ordenación que combine fecha y popularidad, similar a Reddit:
+
+Cada chisme tiene un score = upvotes - downvotes.
+
+El orden principal puede ser:
+
+primero por score descendente
+
+y como desempate, por fecha (más reciente primero).
+
+
+
+Además, agregá pestañas o botones para cambiar de vista rápidamente:
+
+“Más recientes” (orden solo por fecha, descendente).
+
+“Más populares” (orden por score).
+
+
+
+---
+
+Sistema de respuestas a cada chisme
+
+En la vista de detalle del chisme (o en la misma tarjeta expandida) quiero un listado de respuestas:
+
+Cada respuesta muestra: alias anónimo, fecha y texto (máx. 200 caracteres).
+
+Debajo, un pequeño formulario con un textarea corto para escribir una respuesta nueva (máx. 200 caracteres).
+
+La respuesta debe pasar por la misma moderación básica (sin nombres y apellidos, sin insultos fuertes).
+
+
+No quiero hilos complejos tipo foro anidado. Solo un nivel: chisme → lista de respuestas.
+
+
+---
+
+UI/UX
+
+Diseño limpio y moderno, mobile-first.
+
+Barra superior con el nombre “La Chusma”.
+
+Botón destacado para “Compartir un Chisme”.
+
+Formularios claros y fáciles de usar en celular.
+
+Mensajes de error y validación amigables.
+
+
+
+---
+
+Entrega
+
+Configurá el proyecto para que se pueda correr con un comando tipo npm run dev.
+
+Asegurate de que el frontend y backend se comuniquen correctamente (por ejemplo, usando /api/chismes, /api/respuestas, etc.).
+
+Dejá comentarios breves en el código donde estén las partes clave (búsqueda, publicación, orden de resultados, moderación, respuestas).
